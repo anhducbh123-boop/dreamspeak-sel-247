@@ -92,4 +92,12 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
     console.log('[gemini-relay] listening on ' + PORT + ' -> ' + TARGET);
+    // Tu ping qua URL cong khai de Render Free khong cho service "ngu" sau ~15 phut.
+    const selfUrl = String(process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
+    if (selfUrl) {
+        setInterval(() => {
+            fetch(selfUrl + '/health').catch(() => {});
+        }, 10 * 60 * 1000).unref();
+        console.log('[gemini-relay] self keep-alive every 10 min -> ' + selfUrl);
+    }
 });
